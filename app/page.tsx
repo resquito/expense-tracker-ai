@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Cloud } from 'lucide-react';
 import { AppShell } from './AppShell';
 import { SummaryCards } from '@/components/dashboard/SummaryCards';
 import { SpendingChart } from '@/components/dashboard/SpendingChart';
@@ -10,6 +10,7 @@ import { RecentExpenses } from '@/components/dashboard/RecentExpenses';
 import { Modal } from '@/components/ui/Modal';
 import { ExpenseForm } from '@/components/expenses/ExpenseForm';
 import { ToastContainer, useToast } from '@/components/ui/Toast';
+import { ExportDrawer } from '@/components/export/ExportDrawer';
 import { useExpenses } from '@/hooks/useExpenses';
 import { Category } from '@/types/expense';
 
@@ -17,6 +18,7 @@ export default function DashboardPage() {
   const { expenses, isLoaded, addExpense, updateExpense, deleteExpense } = useExpenses();
   const { toasts, addToast, dismissToast } = useToast();
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showDataHub, setShowDataHub] = useState(false);
 
   function handleAdd(data: { date: string; amount: number; category: Category; description: string }) {
     addExpense(data);
@@ -43,13 +45,22 @@ export default function DashboardPage() {
             <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
             <p className="text-sm text-slate-500 mt-0.5">Your financial overview</p>
           </div>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors shadow-sm"
-          >
-            <Plus size={16} />
-            Add Expense
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowDataHub(true)}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors"
+            >
+              <Cloud size={16} />
+              Data Hub
+            </button>
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors shadow-sm"
+            >
+              <Plus size={16} />
+              Add Expense
+            </button>
+          </div>
         </div>
 
         {/* Summary cards */}
@@ -68,6 +79,12 @@ export default function DashboardPage() {
       <Modal isOpen={showAddModal} onClose={() => setShowAddModal(false)} title="Add Expense">
         <ExpenseForm onSubmit={handleAdd} onCancel={() => setShowAddModal(false)} />
       </Modal>
+
+      <ExportDrawer
+        isOpen={showDataHub}
+        onClose={() => setShowDataHub(false)}
+        expenses={expenses}
+      />
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </AppShell>
